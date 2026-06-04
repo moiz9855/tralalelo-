@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday Tralalelo 🎂</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Dancing+Script:wght@400;700&family=Poppins:wght@300;400;600&display=swap"
+    rel="stylesheet" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --purple-deep: #0d0120;
+      --purple-mid: #1a0533;
+      --pink: #e91e8c;
+      --pink-light: #ff6bb5;
+      --rose: #ffb3d9;
+      --gold: #ffd700;
+      --white: #ffffff;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100vh;
+      font-family: 'Poppins', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ─── COUNTDOWN SCREEN ─── */
+    #countdown-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at top left, #2d0a52 0%, #0d0120 50%, #1a0533 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      overflow: hidden;
+    }
+
+    #stars-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .cd-content {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .cd-label {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(1rem, 3vw, 1.6rem);
+      color: var(--rose);
+      letter-spacing: 3px;
+      animation: fadeDown 1s ease both;
+    }
+
+    .cd-name {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(4rem, 14vw, 9rem);
+      font-weight: 700;
+      letter-spacing: 10px;
+      line-height: 1;
+      background: linear-gradient(135deg, #ffd700, #ff6bb5, #c9956c, #ffd700);
+      background-size: 300% 300%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: gradShift 4s ease infinite, fadeDown 1s ease both 0.2s;
+    }
+
+    .cd-sub {
+      font-size: clamp(0.7rem, 2vw, 1rem);
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.5);
+      margin-bottom: 3rem;
+      animation: fadeDown 1s ease both 0.4s;
+    }
+
+    .cd-timer {
+      display: flex;
+      gap: clamp(0.5rem, 2vw, 1.5rem);
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 2.5rem;
+      animation: fadeUp 1s ease both 0.6s;
+    }
+
+    .cd-unit {
+      text-align: center;
+      min-width: 80px;
+    }
+
+    .cd-num {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3rem, 10vw, 5.5rem);
+      font-weight: 700;
+      color: #fff;
+      display: block;
+      line-height: 1;
+      text-shadow: 0 0 20px rgba(233, 30, 140, .8), 0 0 60px rgba(233, 30, 140, .3);
+    }
+
+    .cd-unit-label {
+      font-size: 0.65rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--pink-light);
+      margin-top: 4px;
+    }
+
+    .cd-colon {
+      font-size: clamp(2rem, 6vw, 4rem);
+      color: var(--pink);
+      animation: blink 1s step-end infinite;
+      padding-bottom: 18px;
+    }
+
+    .cd-footer {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(1rem, 2.5vw, 1.4rem);
+      color: var(--rose);
+      animation: fadeUp 1s ease both 0.8s;
+    }
+
+    /* ─── BIRTHDAY SCREEN ─── */
+    #birthday-screen {
+      display: none;
+      min-height: 100vh;
+      background: radial-gradient(ellipse at top, #2d0a52 0%, #0d0120 60%);
+      color: #fff;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* Hero */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      position: relative;
+    }
+
+    .hero-top-tag {
+      font-size: clamp(0.75rem, 2vw, 1rem);
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.8rem;
+      animation: fadeDown 0.8s ease both;
+    }
+
+    .hero-hb {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(2rem, 7vw, 4.5rem);
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 0 30px rgba(255, 107, 181, .7);
+      animation: fadeDown 0.8s ease both 0.15s;
+    }
+
+    .hero-name {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(5rem, 20vw, 13rem);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 6px;
+      background: linear-gradient(135deg, #ffd700 0%, #ff6bb5 40%, #c9956c 70%, #ffd700 100%);
+      background-size: 300% 300%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: gradShift 3s ease infinite, fadeUp 0.8s ease both 0.3s;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, .07);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 107, 181, .3);
+      padding: 0.5rem 1.5rem;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      color: var(--rose);
+      letter-spacing: 3px;
+      margin-top: 1.5rem;
+      animation: fadeUp 0.8s ease both 0.45s;
+    }
+
+    .scroll-arrow {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1.5rem;
+      color: rgba(255, 255, 255, .4);
+      animation: bob 2s ease infinite;
+    }
+
+    /* Orbs */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      pointer-events: none;
+      opacity: .25;
+      animation: orbDrift ease-in-out infinite;
+    }
+
+    /* GIF Section */
+    .section {
+      padding: 5rem 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .sec-title {
+      text-align: center;
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(1.8rem, 5vw, 3.2rem);
+      color: var(--pink-light);
+      margin-bottom: 0.4rem;
+    }
+
+    .sec-rule {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      justify-content: center;
+      margin-bottom: 3rem;
+    }
+
+    .sec-rule span {
+      color: var(--gold);
+      font-size: 1rem;
+    }
+
+    .sec-rule hr {
+      width: 80px;
+      border: none;
+      border-top: 1px solid rgba(255, 215, 0, .3);
+    }
+
+    .gif-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .gif-card {
+      background: rgba(255, 255, 255, .05);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 107, 181, .2);
+      border-radius: 20px;
+      overflow: hidden;
+      transition: transform .3s ease, box-shadow .3s ease;
+    }
+
+    .gif-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 20px 40px rgba(233, 30, 140, .3);
+    }
+
+    .gif-card img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .gif-cap {
+      padding: 0.7rem 1rem;
+      text-align: center;
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.1rem;
+      color: var(--rose);
+    }
+
+    /* Message card */
+    .message-section {
+      padding: 4rem 2rem;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .msg-card {
+      background: rgba(255, 255, 255, .04);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 215, 0, .2);
+      border-radius: 30px;
+      padding: 3rem 3.5rem;
+      position: relative;
+      box-shadow: 0 0 80px rgba(123, 45, 139, .4);
+    }
+
+    .msg-card::before {
+      content: '\201C';
+      font-family: 'Playfair Display', serif;
+      font-size: 9rem;
+      color: rgba(255, 107, 181, .1);
+      position: absolute;
+      top: -1rem;
+      left: 1.5rem;
+      line-height: 1;
+    }
+
+    .msg-text {
+      font-size: clamp(0.9rem, 2vw, 1.05rem);
+      line-height: 2.1;
+      color: rgba(255, 255, 255, .88);
+      font-weight: 300;
+      text-align: justify;
+      position: relative;
+      z-index: 1;
+    }
+
+    .msg-text em {
+      color: var(--pink-light);
+      font-style: normal;
+      font-weight: 500;
+    }
+
+    .msg-sig {
+      text-align: right;
+      margin-top: 2rem;
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.5rem;
+      color: var(--gold);
+    }
+
+    /* Footer */
+    .bday-footer {
+      text-align: center;
+      padding: 5rem 2rem 4rem;
+      background: linear-gradient(180deg, transparent, rgba(0, 0, 0, .5));
+    }
+
+    .footer-big {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(2rem, 6vw, 4rem);
+      background: linear-gradient(135deg, #ffd700, #ff6bb5);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1rem;
+    }
+
+    .footer-emojis {
+      font-size: 2.5rem;
+      animation: bob 2s ease infinite;
+      display: inline-block;
+    }
+
+    /* Floating emojis bg */
+    .float-em {
+      position: fixed;
+      font-size: 1.8rem;
+      animation: floatUp linear infinite;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0;
+    }
+
+    /* ─── KEYFRAMES ─── */
+    @keyframes fadeDown {
+      from {
+        opacity: 0;
+        transform: translateY(-25px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(25px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes gradShift {
+      0% {
+        background-position: 0% 50%;
+      }
+
+      50% {
+        background-position: 100% 50%;
+      }
+
+      100% {
+        background-position: 0% 50%;
+      }
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: 0
+      }
+    }
+
+    @keyframes bob {
+
+      0%,
+      100% {
+        transform: translateY(0) translateX(-50%);
+      }
+
+      50% {
+        transform: translateY(-12px) translateX(-50%);
+      }
+    }
+
+    @keyframes orbDrift {
+
+      0%,
+      100% {
+        transform: translate(0, 0);
+      }
+
+      50% {
+        transform: translate(40px, -40px);
+      }
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(110vh) rotate(0deg);
+        opacity: 0;
+      }
+
+      5% {
+        opacity: .7;
+      }
+
+      95% {
+        opacity: .7;
+      }
+
+      100% {
+        transform: translateY(-80px) rotate(720deg);
+        opacity: 0;
+      }
+    }
+
+    @media(max-width:768px) {
+      .msg-card {
+        padding: 1.8rem 1.2rem;
+      }
+
+      .cd-unit {
+        min-width: 60px;
+      }
+
+      .cd-name {
+        letter-spacing: 4px;
+      }
+
+      .hero-name {
+        letter-spacing: 2px;
+      }
+
+      .gif-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+      }
+
+      .gif-card img {
+        height: 160px;
+      }
+
+      .section {
+        padding: 3rem 1.2rem;
+      }
+
+      .message-section {
+        padding: 3rem 1.2rem;
+      }
+
+      .bday-footer {
+        padding: 3rem 1.2rem 2.5rem;
+      }
+    }
+
+    @media(max-width:420px) {
+      .gif-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .cd-colon {
+        display: none;
+      }
+
+      .cd-timer {
+        gap: 0.5rem;
+      }
+
+      .msg-card::before {
+        font-size: 6rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ══════════════════════ COUNTDOWN ══════════════════════ -->
+  <div id="countdown-screen">
+    <canvas id="stars-canvas"></canvas>
+
+    <div class="orb"
+      style="width:450px;height:450px;background:radial-gradient(circle,#9b59b6,transparent);top:-120px;left:-120px;animation-duration:9s">
+    </div>
+    <div class="orb"
+      style="width:350px;height:350px;background:radial-gradient(circle,#e91e8c,transparent);bottom:-80px;right:-80px;animation-duration:11s">
+    </div>
+
+    <div class="cd-content">
+      <p class="cd-label">✨ something magical is coming ✨</p>
+      <h1 class="cd-name">TRALALELO</h1>
+      <p class="cd-sub">Birthday Countdown &nbsp;·&nbsp; 10 August</p>
+
+      <div class="cd-timer">
+        <div class="cd-unit">
+          <span class="cd-num" id="cd-days">00</span>
+          <span class="cd-unit-label">Days</span>
+        </div>
+        <span class="cd-colon">:</span>
+        <div class="cd-unit">
+          <span class="cd-num" id="cd-hours">00</span>
+          <span class="cd-unit-label">Hours</span>
+        </div>
+        <span class="cd-colon">:</span>
+        <div class="cd-unit">
+          <span class="cd-num" id="cd-mins">00</span>
+          <span class="cd-unit-label">Minutes</span>
+        </div>
+        <span class="cd-colon">:</span>
+        <div class="cd-unit">
+          <span class="cd-num" id="cd-secs">00</span>
+          <span class="cd-unit-label">Seconds</span>
+        </div>
+      </div>
+
+      <p class="cd-footer">💜 August 10th is almost here 💜</p>
+    </div>
+  </div>
+
+  <!-- ══════════════════════ BIRTHDAY ══════════════════════ -->
+  <div id="birthday-screen">
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="orb"
+      style="width:500px;height:500px;background:radial-gradient(circle,#7b2d8b,transparent);top:0;left:-150px;animation-duration:12s;opacity:.2">
+    </div>
+    <div class="orb"
+      style="width:400px;height:400px;background:radial-gradient(circle,#e91e8c,transparent);top:30%;right:-100px;animation-duration:8s;opacity:.2">
+    </div>
+
+    <!-- HERO -->
+    <section class="hero">
+      <p class="hero-top-tag">✦ 10th August ✦ The Most Special Day ✦</p>
+      <h2 class="hero-hb">Happy Birthday</h2>
+      <h1 class="hero-name">TRALALELO</h1>
+      <div class="hero-badge">🎂 &nbsp; August 10 · Your Day Has Finally Arrived</div>
+      <div class="scroll-arrow">↓</div>
+    </section>
+
+    <!-- GIFs -->
+    <div class="section">
+      <h2 class="sec-title">Here's to You 🥂</h2>
+      <div class="sec-rule">
+        <hr /><span>✦</span>
+        <hr />
+      </div>
+
+      <div class="gif-grid">
+        <div class="gif-card">
+          <img src="https://media.giphy.com/media/g9582DNuQppxC/giphy.gif" alt="birthday" loading="lazy" />
+          <p class="gif-cap">🎂 Make a Wish!</p>
+        </div>
+        <div class="gif-card">
+          <img src="https://media.giphy.com/media/26tOZ42Mg6pbTUPHW/giphy.gif" alt="confetti" loading="lazy" />
+          <p class="gif-cap">🎊 Celebrate You!</p>
+        </div>
+        <div class="gif-card">
+          <img src="https://media.giphy.com/media/TdfyKrN7HGTIY/giphy.gif" alt="balloon" loading="lazy" />
+          <p class="gif-cap">🎈 Float High!</p>
+        </div>
+        <div class="gif-card">
+          <img src="https://media.giphy.com/media/l4KibK3JwaVo0CjDO/giphy.gif" alt="love" loading="lazy" />
+          <p class="gif-cap">💖 Sending Love!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- MESSAGE -->
+    <div class="message-section">
+      <h2 class="sec-title" style="text-align:center">A Letter Just For You 💌</h2>
+      <div class="sec-rule">
+        <hr /><span>✦</span>
+        <hr />
+      </div>
+
+      <div class="msg-card">
+        <p class="msg-text">
+          I know I probably made things weird between us — I always ended up embarrassing myself or making you uncomfortable, and honestly I never really knew how to act around you. I just didn't want to leave a bad impression, but trying not to be weird just made me more weird. 🥲
+          <br /><br />
+          I just want to say best of luck. I don't know where we stand exactly, but I hope for the best.
+          <br /><br />
+          Happy birthday, my <em>bestest friend</em>. I really hope we stay friends. 😔🤌🏻
+        </p>
+        <p class="msg-sig">Peace out andy ✌🏻</p>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="bday-footer">
+      <p class="footer-big">Happy Birthday Tralalelo 🎂</p>
+      <p class="footer-emojis">🎉 🎊 💜 ✨ 🥳</p>
+    </div>
+  </div>
+
+  <script>
+    // ─── BIRTHDAY TARGET: August 11 ───────────────────────────────
+    function getBirthdayTarget() {
+      const now = new Date();
+      let year = now.getFullYear();
+      const target = new Date(year, 7, 10, 0, 0, 0); // month is 0-indexed → 7 = August
+      if (now >= target) { target.setFullYear(year + 1); } // already passed this year? → next year
+      return target;
+    }
+
+    function isBirthdayToday() {
+      const now = new Date();
+      return now.getMonth() === 7 && now.getDate() === 11;
+    }
+
+    // ─── STARS ────────────────────────────────────────────────────
+    function initStars() {
+      const canvas = document.getElementById('stars-canvas');
+      const ctx = canvas.getContext('2d');
+      let stars = [];
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        stars = Array.from({ length: 200 }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 1.8 + 0.3,
+          a: Math.random(),
+          speed: Math.random() * 0.02 + 0.005,
+          phase: Math.random() * Math.PI * 2
+        }));
+      }
+
+      function draw(t) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        stars.forEach(s => {
+          const alpha = 0.3 + 0.7 * Math.abs(Math.sin(t * s.speed + s.phase));
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+          ctx.fill();
+        });
+        requestAnimationFrame(draw);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+      requestAnimationFrame(draw);
+    }
+
+    // ─── COUNTDOWN ────────────────────────────────────────────────
+    function startCountdown() {
+      const target = getBirthdayTarget();
+
+      function update() {
+        const now = new Date();
+        const diff = target - now;
+
+        if (diff <= 0 || isBirthdayToday()) {
+          revealBirthday();
+          return;
+        }
+
+        const days = Math.floor(diff / 86400000);
+        const hours = Math.floor((diff % 86400000) / 3600000);
+        const mins = Math.floor((diff % 3600000) / 60000);
+        const secs = Math.floor((diff % 60000) / 1000);
+
+        document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+        document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+        document.getElementById('cd-mins').textContent = String(mins).padStart(2, '0');
+        document.getElementById('cd-secs').textContent = String(secs).padStart(2, '0');
+      }
+
+      update();
+      setInterval(update, 1000);
+    }
+
+    // ─── REVEAL ───────────────────────────────────────────────────
+    function revealBirthday() {
+      const cs = document.getElementById('countdown-screen');
+      const bs = document.getElementById('birthday-screen');
+
+      cs.style.transition = 'opacity 1.5s ease';
+      cs.style.opacity = '0';
+      setTimeout(() => {
+        cs.style.display = 'none';
+        bs.style.display = 'block';
+        bs.style.animation = 'fadeUp 1s ease both';
+        initConfetti();
+        spawnFloatingEmojis();
+      }, 1500);
+    }
+
+    // ─── CONFETTI ─────────────────────────────────────────────────
+    function initConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
+
+      const colors = ['#ffd700', '#ff6bb5', '#e91e8c', '#c9956c', '#fff', '#b388ff', '#80d8ff'];
+      const pieces = Array.from({ length: 160 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        w: Math.random() * 10 + 5,
+        h: Math.random() * 6 + 3,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.15,
+        vx: (Math.random() - 0.5) * 2,
+        vy: Math.random() * 3 + 1.5,
+        alpha: Math.random() * 0.6 + 0.4
+      }));
+
+      let running = true;
+
+      function draw() {
+        if (!running) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+          p.x += p.vx; p.y += p.vy; p.rot += p.rotSpeed;
+          if (p.y > canvas.height) {
+            p.y = -20; p.x = Math.random() * canvas.width;
+          }
+        });
+        requestAnimationFrame(draw);
+      }
+
+      draw();
+      // Stop after 15s to save perf
+      setTimeout(() => { running = false; ctx.clearRect(0, 0, canvas.width, canvas.height); }, 15000);
+    }
+
+    // ─── FLOATING EMOJIS ──────────────────────────────────────────
+    function spawnFloatingEmojis() {
+      const emojis = ['🎂', '🎉', '🎊', '💜', '✨', '🥳', '💫', '🎈', '🌸', '💖'];
+      for (let i = 0; i < 14; i++) {
+        const el = document.createElement('div');
+        el.className = 'float-em';
+        el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.animationDuration = (Math.random() * 8 + 6) + 's';
+        el.style.animationDelay = (Math.random() * 10) + 's';
+        document.getElementById('birthday-screen').appendChild(el);
+      }
+    }
+
+    // ─── INIT ─────────────────────────────────────────────────────
+    initStars();
+
+    // ─── Countdown to August 11 ───────────────────────────────────
+    function getBirthdayTarget() {
+      const now = new Date();
+      let year = now.getFullYear();
+      const target = new Date(year, 7, 10, 0, 0, 0); // August 10 at midnight
+      if (now >= target) target.setFullYear(year + 1);
+      return target;
+    }
+    function isBirthdayToday() {
+      const now = new Date();
+      return now.getMonth() === 7 && now.getDate() === 10;
+    }
+    startCountdown();
+  </script>
+</body>
+
+</html>
